@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matematica: Le Frazioni - Piattaforma Didattica Interattiva</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Google: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome per icone didattiche -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- jsPDF & jsPDF-AutoTable per la generazione reale del Report PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    @keyframes fadeInSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-panel-animate {
+      animation: fadeInSlide 0.28s ease-out forwards;
+    }
+
+    @keyframes pulseWarning {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .timer-urgent {
+      animation: pulseWarning 0.9s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- ==================== HEADER PRINCIPALE ==================== -->
+  <header class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Titolo Applicazione -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-inner">
+          <i class="fa-solid fa-chart-pie text-xl text-amber-300"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+            Matematica: Le Frazioni
+          </h1>
+          <p class="text-xs text-indigo-100 font-medium">
+            Percorso Didattico Interattivo &bull; Verifica Competenze
+          </p>
+        </div>
+      </div>
+
+      <!-- Info Alunno Attivo + Pulsante Area Docente -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div id="header-student-pill" class="hidden sm:flex items-center gap-2 bg-white/15 border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+          <i class="fa-solid fa-user-graduate text-amber-300"></i>
+          <span id="header-student-name">Alunno non registrato</span>
+        </div>
+
+        <button type="button" onclick="openTeacherLoginModal()"
+          class="px-3.5 py-2 rounded-xl bg-slate-900/35 hover:bg-slate-900/55 active:scale-95 border border-white/25 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer shadow-sm">
+          <i class="fa-solid fa-lock text-amber-300"></i>
+          <span>Area Docente</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== BARRA DELLE 5 SCHEDE (TAB) ==================== -->
+    <nav aria-label="Schede percorso didattico" class="bg-indigo-900/35 border-t border-white/15">
+      <div class="max-w-6xl mx-auto px-3 py-2 grid grid-cols-5 gap-1.5 sm:gap-2.5">
+        <!-- Tab 1 -->
+        <button id="tab-btn-1" type="button" onclick="attemptTabSwitch(1)"
+          class="tab-nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-indigo-700 shadow-sm cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[11px] font-extrabold">1</span>
+          <span class="truncate">Dati Alunno</span>
+          <i id="tab-icon-1" class="fa-solid fa-pen-to-square text-xs hidden sm:inline"></i>
+        </button>
+
+        <!-- Tab 2 -->
+        <button id="tab-btn-2" type="button" onclick="attemptTabSwitch(2)"
+          class="tab-nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-indigo-200 opacity-60 cursor-not-allowed">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-[11px] font-extrabold">2</span>
+          <span class="truncate">Esercizio 1</span>
+          <i id="tab-icon-2" class="fa-solid fa-lock text-xs"></i>
+        </button>
+
+        <!-- Tab 3 -->
+        <button id="tab-btn-3" type="button" onclick="attemptTabSwitch(3)"
+          class="tab-nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-indigo-200 opacity-60 cursor-not-allowed">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-[11px] font-extrabold">3</span>
+          <span class="truncate">Esercizio 2</span>
+          <i id="tab-icon-3" class="fa-solid fa-lock text-xs"></i>
+        </button>
+
+        <!-- Tab 4 -->
+        <button id="tab-btn-4" type="button" onclick="attemptTabSwitch(4)"
+          class="tab-nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-indigo-200 opacity-60 cursor-not-allowed">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-[11px] font-extrabold">4</span>
+          <span class="truncate">Esercizio 3</span>
+          <i id="tab-icon-4" class="fa-solid fa-lock text-xs"></i>
+        </button>
+
+        <!-- Tab 5 -->
+        <button id="tab-btn-5" type="button" onclick="attemptTabSwitch(5)"
+          class="tab-nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-indigo-200 opacity-60 cursor-not-allowed">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-[11px] font-extrabold">5</span>
+          <span class="truncate">Report PDF</span>
+          <i id="tab-icon-5" class="fa-solid fa-lock text-xs"></i>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== BANNER AVVISO USCITA / REPORT OBBLIGATORIO ==================== -->
+  <div id="mandatory-report-banner" class="hidden bg-amber-500 text-slate-950 px-4 py-2.5 text-xs sm:text-sm font-bold shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+        <span>Attenzione: prima di chiudere il browser o uscire dalla pagina è obbligatorio scaricare il Report PDF nella Scheda 5!</span>
+      </div>
+      <button type="button" onclick="goToReportFromBanner()" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition cursor-pointer">
+        Vai al Report PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CONTENUTO PRINCIPALE (5 SCHEDE) ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== SCHEDA 1: DATI ALUNNO ==================== -->
+    <section id="panel-1" class="tab-panel tab-panel-animate">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Card Registrazione Alunno -->
+        <div class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Scheda 1 di 5</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Identificazione Alunno</h2>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+            Inserisci i tuoi dati per avviare la sessione di esercizi sulle <strong>Frazioni</strong>. Al termine dell'attività verrà generato il report ufficiale in formato PDF con i tuoi risultati.
+          </p>
+
+          <form id="student-form" onsubmit="handleStudentStart(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="student-first-name" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
+                  Nome <span class="text-rose-500">*</span>
+                </label>
+                <input type="text" id="student-first-name" required placeholder="Es. Marco"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-medium bg-slate-50/50 focus:bg-white">
+              </div>
+
+              <div>
+                <label for="student-last-name" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
+                  Cognome <span class="text-rose-500">*</span>
+                </label>
+                <input type="text" id="student-last-name" required placeholder="Es. Rossi"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-medium bg-slate-50/50 focus:bg-white">
+              </div>
+            </div>
+
+            <div>
+              <label for="student-class" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
+                Classe <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="student-class" required placeholder="Es. 1A, 2B, 4C..."
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-medium bg-slate-50/50 focus:bg-white">
+            </div>
+
+            <div class="pt-3">
+              <button type="submit"
+                class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2.5 transition cursor-pointer">
+                <span>Inizia la Sessione di Esercizi</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Card Riepilogo Regole Impostate dal Docente -->
+        <div class="lg:col-span-5 bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-7 space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base">Regole della Prova</h3>
+              <p class="text-xs text-slate-500">Configurazione attiva impostata dal docente</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-route text-indigo-600 mt-1"></i>
+              <div>
+                <p class="text-xs font-bold uppercase text-slate-500">Modalità di Percorso</p>
+                <p id="summary-nav-mode" class="text-sm font-bold text-slate-800 mt-0.5">
+                  Sequenziale obbligatorio (Scheda 2 &rarr; 3 &rarr; 4)
+                </p>
+              </div>
+            </div>
+
+            <hr class="border-slate-200">
+
+            <div class="space-y-2">
+              <p class="text-xs font-bold uppercase text-slate-500 flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-indigo-600"></i>
+                <span>Timer per ciascun esercizio</span>
+              </p>
+              <ul class="space-y-1.5 text-sm">
+                <li class="flex justify-between items-center bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                  <span class="font-medium text-slate-700">Scheda 2 (Esercizio 1)</span>
+                  <span id="summary-timer-2" class="font-bold text-indigo-700">Nessun timer</span>
+                </li>
+                <li class="flex justify-between items-center bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                  <span class="font-medium text-slate-700">Scheda 3 (Esercizio 2)</span>
+                  <span id="summary-timer-3" class="font-bold text-indigo-700">Nessun timer</span>
+                </li>
+                <li class="flex justify-between items-center bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                  <span class="font-medium text-slate-700">Scheda 4 (Esercizio 3)</span>
+                  <span id="summary-timer-4" class="font-bold text-indigo-700">Nessun timer</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100 text-xs text-indigo-900 leading-relaxed flex gap-2.5">
+            <i class="fa-solid fa-circle-info text-indigo-600 text-sm mt-0.5"></i>
+            <span>
+              Ogni esercizio si sblocca al <strong>superamento reale</strong> dell'attività LearningApps. Se un timer scade, l'esercizio viene registrato come <em>Non superato</em> e si passa al Report PDF.
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCHEDA 2: ESERCIZIO 1 ==================== -->
+    <section id="panel-2" class="tab-panel hidden space-y-4">
+      <!-- Barra Superiore Esercizio 1 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shadow-sm">2</span>
+          <div>
+            <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Esercizio 1: Le Frazioni</h2>
+            <p class="text-xs text-slate-500">Risolvi completamente il gioco LearningApps qui sotto per sbloccare il passaggio</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Contatore Tentativi -->
+          <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-rotate text-indigo-600"></i>
+            <span>Tentativi: <strong id="attempts-display-2" class="text-slate-900">1</strong></span>
+          </div>
+
+          <!-- Display Timer -->
+          <div id="timer-box-2" class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800 flex items-center gap-2">
+            <i class="fa-regular fa-clock"></i>
+            <span id="timer-display-2">Nessun limite</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Successo Esercizio 1 -->
+      <div id="solved-banner-2" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-emerald-900 text-sm sm:text-base">Ottimo lavoro! Esercizio 1 superato correttamente!</h3>
+            <p class="text-xs text-emerald-700">Ora puoi proseguire verso la scheda successiva.</p>
+          </div>
+        </div>
+        <button type="button" onclick="goToNextAfterSolve(2)"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center gap-2 transition cursor-pointer">
+          <span>Prosegui</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- Contenitore Iframe LearningApps 1 -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-100 px-4 py-2 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
+          <span class="font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-puzzle-piece text-indigo-600"></i> Attività LearningApps #1
+          </span>
+          <span id="postmessage-status-2" class="text-[11px] font-medium text-slate-500">In ascolto completamento automatico...</span>
+        </div>
+        <div class="w-full bg-slate-50">
+          <iframe id="iframe-2" src="https://learningapps.org/watch?v=p2njyqjxk26" style="border:0px;width:100%;height:500px" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+        </div>
+      </div>
+
+      <!-- Barra Controlli Inferiori Esercizio 1 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-slate-600 max-w-xl">
+          <i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i>
+          Completa l'esercizio all'interno della finestra LearningApps fino alla schermata finale. La scheda successiva si sbloccherà <strong>automaticamente</strong>.
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-retry-2" type="button" onclick="retryExercise(2)"
+            class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Riprova / Registra Tentativo</span>
+          </button>
+
+          <button id="btn-teacher-verify-2" type="button" onclick="openTeacherVerifyModal(2)"
+            class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-user-shield text-indigo-600"></i>
+            <span>Convalida Docente (se completato)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCHEDA 3: ESERCIZIO 2 ==================== -->
+    <section id="panel-3" class="tab-panel hidden space-y-4">
+      <!-- Barra Superiore Esercizio 2 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shadow-sm">3</span>
+          <div>
+            <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Esercizio 2: Le Frazioni</h2>
+            <p class="text-xs text-slate-500">Risolvi completamente il gioco LearningApps qui sotto per sbloccare il passaggio</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-rotate text-indigo-600"></i>
+            <span>Tentativi: <strong id="attempts-display-3" class="text-slate-900">1</strong></span>
+          </div>
+
+          <div id="timer-box-3" class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800 flex items-center gap-2">
+            <i class="fa-regular fa-clock"></i>
+            <span id="timer-display-3">Nessun limite</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Successo Esercizio 2 -->
+      <div id="solved-banner-3" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-emerald-900 text-sm sm:text-base">Ottimo lavoro! Esercizio 2 superato correttamente!</h3>
+            <p class="text-xs text-emerald-700">Ora puoi proseguire verso la scheda successiva.</p>
+          </div>
+        </div>
+        <button type="button" onclick="goToNextAfterSolve(3)"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center gap-2 transition cursor-pointer">
+          <span>Prosegui</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- Contenitore Iframe LearningApps 2 -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-100 px-4 py-2 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
+          <span class="font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-puzzle-piece text-indigo-600"></i> Attività LearningApps #2
+          </span>
+          <span id="postmessage-status-3" class="text-[11px] font-medium text-slate-500">In ascolto completamento automatico...</span>
+        </div>
+        <div class="w-full bg-slate-50">
+          <iframe id="iframe-3" src="https://learningapps.org/watch?v=pne17i77526" style="border:0px;width:100%;height:500px" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+        </div>
+      </div>
+
+      <!-- Barra Controlli Inferiori Esercizio 2 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-slate-600 max-w-xl">
+          <i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i>
+          Completa l'esercizio all'interno della finestra LearningApps fino alla schermata finale. La scheda successiva si sbloccherà <strong>automaticamente</strong>.
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-retry-3" type="button" onclick="retryExercise(3)"
+            class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Riprova / Registra Tentativo</span>
+          </button>
+
+          <button id="btn-teacher-verify-3" type="button" onclick="openTeacherVerifyModal(3)"
+            class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-user-shield text-indigo-600"></i>
+            <span>Convalida Docente (se completato)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCHEDA 4: ESERCIZIO 3 ==================== -->
+    <section id="panel-4" class="tab-panel hidden space-y-4">
+      <!-- Barra Superiore Esercizio 3 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shadow-sm">4</span>
+          <div>
+            <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Esercizio 3: Le Frazioni</h2>
+            <p class="text-xs text-slate-500">Risolvi completamente il gioco LearningApps qui sotto per accedere al Report PDF</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-rotate text-indigo-600"></i>
+            <span>Tentativi: <strong id="attempts-display-4" class="text-slate-900">1</strong></span>
+          </div>
+
+          <div id="timer-box-4" class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800 flex items-center gap-2">
+            <i class="fa-regular fa-clock"></i>
+            <span id="timer-display-4">Nessun limite</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Successo Esercizio 3 -->
+      <div id="solved-banner-4" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-emerald-900 text-sm sm:text-base">Ottimo lavoro! Esercizio 3 superato correttamente!</h3>
+            <p class="text-xs text-emerald-700">Puoi ora accedere alla Scheda 5 per scaricare il Report PDF.</p>
+          </div>
+        </div>
+        <button type="button" onclick="goToNextAfterSolve(4)"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center gap-2 transition cursor-pointer">
+          <span>Vai al Report PDF</span>
+          <i class="fa-solid fa-file-pdf"></i>
+        </button>
+      </div>
+
+      <!-- Contenitore Iframe LearningApps 3 -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-100 px-4 py-2 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
+          <span class="font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-puzzle-piece text-indigo-600"></i> Attività LearningApps #3
+          </span>
+          <span id="postmessage-status-4" class="text-[11px] font-medium text-slate-500">In ascolto completamento automatico...</span>
+        </div>
+        <div class="w-full bg-slate-50">
+          <iframe id="iframe-4" src="https://learningapps.org/watch?v=pyid7ne2j26" style="border:0px;width:100%;height:500px" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+        </div>
+      </div>
+
+      <!-- Barra Controlli Inferiori Esercizio 3 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-slate-600 max-w-xl">
+          <i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i>
+          Completa l'esercizio all'interno della finestra LearningApps fino alla schermata finale. Il Report PDF si sbloccherà <strong>automaticamente</strong>.
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-retry-4" type="button" onclick="retryExercise(4)"
+            class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Riprova / Registra Tentativo</span>
+          </button>
+
+          <button id="btn-teacher-verify-4" type="button" onclick="openTeacherVerifyModal(4)"
+            class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-user-shield text-indigo-600"></i>
+            <span>Convalida Docente (se completato)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCHEDA 5: RIEPILOGO E REPORT PDF ==================== -->
+    <section id="panel-5" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Scheda 5 di 5</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Riepilogo Sessione &amp; Report PDF</h2>
+            </div>
+          </div>
+
+          <div id="pdf-status-badge" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Report PDF da scaricare obbligatoriamente</span>
+          </div>
+        </div>
+
+        <!-- Scheda Anagrafica Alunno -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Alunno</p>
+            <p id="rep-student-fullname" class="text-sm font-extrabold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Classe</p>
+            <p id="rep-student-class" class="text-sm font-extrabold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Data e Ora</p>
+            <p id="rep-datetime" class="text-sm font-extrabold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Sessioni Registrate</p>
+            <p id="rep-sessions-count" class="text-sm font-extrabold text-indigo-700 mt-0.5">1</p>
+          </div>
+        </div>
+
+        <!-- Tabella Risultati Tutte le Sessioni -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 mb-6">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-3 px-4 font-extrabold">Sessione</th>
+                <th class="py-3 px-4 font-extrabold">Esercizio</th>
+                <th class="py-3 px-4 font-extrabold">Risultato</th>
+                <th class="py-3 px-4 font-extrabold text-center">Tentativi</th>
+                <th class="py-3 px-4 font-extrabold text-right">Tempo Impiegato</th>
+              </tr>
+            </thead>
+            <tbody id="report-table-body" class="divide-y divide-slate-200 bg-white">
+              <!-- Popolato dinamicamente via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pulsanti Azione: Scarica Report PDF Obbligatorio & Gioca di Nuovo -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <button type="button" onclick="playAgainSameStudent()"
+            class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 border border-slate-300 font-bold text-sm flex items-center gap-2.5 transition cursor-pointer">
+            <i class="fa-solid fa-rotate-left text-indigo-600"></i>
+            <span>Gioca di nuovo (aggiungi nuova sessione)</span>
+          </button>
+
+          <button id="btn-download-pdf" type="button" onclick="generateAndDownloadPDF()"
+            class="px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-rose-600/25 flex items-center gap-2.5 transition cursor-pointer">
+            <i class="fa-solid fa-file-pdf text-lg"></i>
+            <span>Scarica Report PDF (Obbligatorio)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    Piattaforma Didattica Interattiva &bull; <strong>Matematica: Le Frazioni</strong> &bull; Esercizi integrati LearningApps.org
+  </footer>
+
+  <!-- ==================== MODALE 1: ACCESSO AREA DOCENTE ==================== -->
+  <div id="modal-teacher-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 p-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-lock text-amber-400 text-lg"></i>
+          <h3 class="font-extrabold text-lg">Accesso Area Docente</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-teacher-login')" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <form onsubmit="verifyTeacherPassword(event)" class="p-6 space-y-4">
+        <p class="text-sm text-slate-600">
+          Inserisci la password docente per accedere alla configurazione dei timer, delle modalità di navigazione e dell'import/export JSON.
+        </p>
+        <div>
+          <label for="teacher-password-input" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Password</label>
+          <input type="password" id="teacher-password-input" required placeholder="Inserisci password..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none font-mono">
+          <p id="teacher-login-error" class="hidden text-xs font-bold text-rose-600 mt-1.5">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i> Password errata. Riprova.
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-teacher-login')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+            Annulla
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md cursor-pointer">
+            Accedi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 2: PANNELLO CONFIGURAZIONE DOCENTE ==================== -->
+  <div id="modal-teacher-panel" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Header Pannello Docente -->
+      <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
+            <i class="fa-solid fa-chalkboard-user"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg">Pannello di Configurazione Docente</h3>
+            <p class="text-xs text-slate-400">Personalizza timer, percorso alunni, esercizi e file JSON</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-teacher-panel')" class="text-slate-400 hover:text-white p-1.5 rounded-lg cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Corpo Pannello Docente (Scrollabile) -->
+      <div class="p-6 overflow-y-auto space-y-6 text-sm">
+
+        <!-- Sezione A: Modalità Percorso -->
+        <div class="space-y-3">
+          <h4 class="font-extrabold text-slate-900 flex items-center gap-2 text-base">
+            <i class="fa-solid fa-route text-indigo-600"></i>
+            <span>1. Modalità di Percorso tra le Schede</span>
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 cursor-pointer has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 transition">
+              <input type="radio" name="nav-mode" value="sequential" class="mt-1 accent-indigo-600">
+              <div>
+                <p class="font-bold text-slate-900">Sequenziale Obbligatorio</p>
+                <p class="text-xs text-slate-500 mt-0.5">L'alunno deve procedere obbligatoriamente dalla Scheda 2 &rarr; Scheda 3 &rarr; Scheda 4, sbloccando ogni scheda solo dopo aver risolto la precedente.</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 cursor-pointer has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 transition">
+              <input type="radio" name="nav-mode" value="free" class="mt-1 accent-indigo-600">
+              <div>
+                <p class="font-bold text-slate-900">Scelta Autonoma dell'Alunno</p>
+                <p class="text-xs text-slate-500 mt-0.5">L'alunno può scegliere da quale scheda iniziare (2, 3 o 4), ma deve comunque risolverle tutte correttamente per completare la prova.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Sezione B: Timer per ogni singolo esercizio -->
+        <div class="space-y-3">
+          <h4 class="font-extrabold text-slate-900 flex items-center gap-2 text-base">
+            <i class="fa-regular fa-clock text-indigo-600"></i>
+            <span>2. Timer per Singolo Esercizio (in secondi)</span>
+          </h4>
+          <p class="text-xs text-slate-500">
+            Imposta <strong>0</strong> per disattivare il timer, oppure inserisci i secondi massimi consentiti. Alla scadenza, l'esercizio è segnato come <em>Non superato</em> e l'alunno viene portato alla Scheda 5.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="cfg-timer-2" class="block text-xs font-bold text-slate-700 mb-1.5">Scheda 2 &bull; Esercizio 1 (sec)</label>
+              <input type="number" id="cfg-timer-2" min="0" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="cfg-timer-3" class="block text-xs font-bold text-slate-700 mb-1.5">Scheda 3 &bull; Esercizio 2 (sec)</label>
+              <input type="number" id="cfg-timer-3" min="0" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="cfg-timer-4" class="block text-xs font-bold text-slate-700 mb-1.5">Scheda 4 &bull; Esercizio 3 (sec)</label>
+              <input type="number" id="cfg-timer-4" min="0" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Sezione C: URL Iframe LearningApps -->
+        <div class="space-y-3">
+          <h4 class="font-extrabold text-slate-900 flex items-center gap-2 text-base">
+            <i class="fa-solid fa-link text-indigo-600"></i>
+            <span>3. Collegamenti Esercizi LearningApps</span>
+          </h4>
+          <div class="space-y-2.5">
+            <div>
+              <label for="cfg-url-2" class="block text-xs font-bold text-slate-600 mb-1">URL Esercizio 1 (Scheda 2)</label>
+              <input type="url" id="cfg-url-2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none">
+            </div>
+            <div>
+              <label for="cfg-url-3" class="block text-xs font-bold text-slate-600 mb-1">URL Esercizio 2 (Scheda 3)</label>
+              <input type="url" id="cfg-url-3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none">
+            </div>
+            <div>
+              <label for="cfg-url-4" class="block text-xs font-bold text-slate-600 mb-1">URL Esercizio 3 (Scheda 4)</label>
+              <input type="url" id="cfg-url-4" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Modale Docente: Esporta/Importa JSON + Salva -->
+      <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportTeacherConfigJSON()"
+            class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-file-export"></i>
+            <span>Esporta JSON</span>
+          </button>
+
+          <button type="button" onclick="triggerImportJSON()"
+            class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-file-import"></i>
+            <span>Importa JSON</span>
+          </button>
+          <input type="file" id="import-json-file-input" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)">
+
+          <button type="button" onclick="resetTeacherDefaults()" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline ml-1 cursor-pointer">
+            Predefiniti
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeModal('modal-teacher-panel')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-sm cursor-pointer">
+            Chiudi
+          </button>
+          <button type="button" onclick="saveTeacherSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Salva e Applica</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 3: CONVALIDA DOCENTE SINGOLO ESERCIZIO ==================== -->
+  <div id="modal-teacher-verify-ex" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-indigo-700 p-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-user-shield text-amber-300 text-lg"></i>
+          <h3 class="font-extrabold text-lg">Convalida Esercizio (Docente)</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-teacher-verify-ex')" class="text-white/80 hover:text-white p-1 rounded-lg cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <form onsubmit="confirmTeacherExerciseValidation(event)" class="p-6 space-y-4">
+        <p class="text-sm text-slate-600">
+          Se l'esercizio LearningApps risulta risolto sullo schermo ma non ha inviato il segnale automatico al browser, il <strong>docente</strong> può convalidarlo inserendo la propria password.
+        </p>
+        <input type="hidden" id="verify-ex-target-tab" value="">
+        <div>
+          <label for="teacher-verify-pwd-input" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Password Docente</label>
+          <input type="password" id="teacher-verify-pwd-input" required placeholder="Inserisci password docente..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none font-mono">
+          <p id="teacher-verify-error" class="hidden text-xs font-bold text-rose-600 mt-1.5">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i> Password docente non valida.
+          </p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-teacher-verify-ex')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+            Annulla
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md cursor-pointer">
+            Convalida Esercizio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 4: AVVISO PERSONALIZZATO (NO ALERT NATIVO) ==================== -->
+  <div id="modal-custom-alert" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div id="custom-alert-icon-box" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="custom-alert-title" class="font-extrabold text-slate-900 text-lg">Avviso</h3>
+      </div>
+      <p id="custom-alert-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="custom-alert-action-btn" type="button" onclick="closeModal('modal-custom-alert')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">
+          Ho capito
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGICA JAVASCRIPT APPLICAZIONE ==================== -->
+  <script>
+    // Password Area Docente
+    const TEACHER_PASSWORD = 'UNIUD26';
+
+    // Configurazione predefinita Docente
+    const DEFAULT_CONFIG = {
+      navMode: 'sequential', // 'sequential' | 'free'
+      timers: {
+        2: 0, // 0 = nessun timer
+        3: 0,
+        4: 0
+      },
+      urls: {
+        2: 'https://learningapps.org/watch?v=p2njyqjxk26',
+        3: 'https://learningapps.org/watch?v=pne17i77526',
+        4: 'https://learningapps.org/watch?v=pyid7ne2j26'
+      }
+    };
+
+    // Caricamento configurazione salvata in localStorage
+    let teacherConfig = loadTeacherConfig();
+
+    // Stato globale dell'alunno e delle sessioni
+    let studentInfo = {
+      firstName: '',
+      lastName: '',
+      studentClass: '',
+      registered: false
+    };
+
+    let allSessions = [];       // Storico di tutte le sessioni svolte dall'alunno
+    let currentSession = null;  // Sessione attualmente in corso
+    let currentTab = 1;         // Scheda attualmente visualizzata (1..5)
+    let reportDownloadedForCurrentSession = false;
+
+    // Gestione Timer attivo
+    let activeTimerInterval = null;
+    let exitIntentShownThisSession = false;
+    const MIN_INTERACTION_SECONDS = 8; // Secondi minimi prima di mostrare convalida docente
+
+    // ==================== INIZIALIZZAZIONE ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyConfigToUI();
+      setupLearningAppsMessageListener();
+      setupIframeInteractionTracking();
+      setupBrowserExitProtection();
+    });
+
+    function setupIframeInteractionTracking() {
+      // Rileva quando l'alunno interagisce realmente con un iframe LearningApps
+      window.addEventListener('blur', () => {
+        if (!currentSession || ![2, 3, 4].includes(currentTab)) return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === 'IFRAME') {
+          const ex = currentSession.exercises[currentTab];
+          if (ex) {
+            ex.hasInteracted = true;
+          }
+        }
+      });
+    }
+
+    function loadTeacherConfig() {
+      try {
+        const saved = localStorage.getItem('frazioni_teacher_config_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            navMode: parsed.navMode || DEFAULT_CONFIG.navMode,
+            timers: { ...DEFAULT_CONFIG.timers, ...(parsed.timers || {}) },
+            urls: { ...DEFAULT_CONFIG.urls, ...(parsed.urls || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn('Errore lettura localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function saveTeacherConfigToStorage() {
+      try {
+        localStorage.setItem('frazioni_teacher_config_v1', JSON.stringify(teacherConfig));
+      } catch (e) {
+        console.warn('Errore salvataggio localStorage:', e);
+      }
+    }
+
+    function formatSecondsLabel(sec) {
+      const s = parseInt(sec, 10) || 0;
+      if (s <= 0) return 'Nessun timer';
+      if (s < 60) return `${s} secondi`;
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return rem > 0 ? `${mins}m ${rem}s (${s}s)` : `${mins} min (${s}s)`;
+    }
+
+    function formatElapsedClock(sec) {
+      const s = Math.max(0, parseInt(sec, 10) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function applyConfigToUI() {
+      // Aggiorna riepilogo regole nella Scheda 1
+      const navText = teacherConfig.navMode === 'sequential'
+        ? 'Sequenziale obbligatorio (Scheda 2 → 3 → 4)'
+        : 'Scelta autonoma dell’alunno (Schede 2, 3 e 4)';
+      document.getElementById('summary-nav-mode').textContent = navText;
+
+      [2, 3, 4].forEach(tabNum => {
+        document.getElementById(`summary-timer-${tabNum}`).textContent = formatSecondsLabel(teacherConfig.timers[tabNum]);
+        const iframe = document.getElementById(`iframe-${tabNum}`);
+        if (iframe && iframe.src !== teacherConfig.urls[tabNum]) {
+          iframe.src = teacherConfig.urls[tabNum];
+        }
+      });
+    }
+
+    // ==================== GESTIONE SESSIONE ALUNNO ====================
+    function createNewSessionObject(sessionNumber) {
+      const now = new Date();
+      return {
+        sessionNumber,
+        startedAt: now.toLocaleString('it-IT', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }),
+        exercises: {
+          2: {
+            title: 'Esercizio 1: Le Frazioni',
+            status: 'pending', // 'pending' | 'in_progress' | 'passed' | 'timeout' | 'blocked_by_prev_timeout'
+            attempts: 1,
+            elapsedSeconds: 0,
+            timeLimit: teacherConfig.timers[2],
+            hasInteracted: false
+          },
+          3: {
+            title: 'Esercizio 2: Le Frazioni',
+            status: 'pending',
+            attempts: 1,
+            elapsedSeconds: 0,
+            timeLimit: teacherConfig.timers[3],
+            hasInteracted: false
+          },
+          4: {
+            title: 'Esercizio 3: Le Frazioni',
+            status: 'pending',
+            attempts: 1,
+            elapsedSeconds: 0,
+            timeLimit: teacherConfig.timers[4],
+            hasInteracted: false
+          }
+        }
+      };
+    }
+
+    function handleStudentStart(event) {
+      event.preventDefault();
+      const firstName = document.getElementById('student-first-name').value.trim();
+      const lastName = document.getElementById('student-last-name').value.trim();
+      const studentClass = document.getElementById('student-class').value.trim();
+
+      if (!firstName || !lastName || !studentClass) {
+        showCustomAlert('Dati mancanti', 'Compila tutti i campi obbligatori (Nome, Cognome e Classe) prima di iniziare.');
+        return;
+      }
+
+      const isDifferentStudent =
+        studentInfo.registered &&
+        (studentInfo.firstName.toLowerCase() !== firstName.toLowerCase() ||
+         studentInfo.lastName.toLowerCase() !== lastName.toLowerCase() ||
+         studentInfo.studentClass.toLowerCase() !== studentClass.toLowerCase());
+
+      if (isDifferentStudent) {
+        allSessions = [];
+      }
+
+      studentInfo = {
+        firstName,
+        lastName,
+        studentClass,
+        registered: true
+      };
+
+      // Aggiorna pillola nell'header
+      const headerPill = document.getElementById('header-student-pill');
+      headerPill.classList.remove('hidden');
+      headerPill.classList.add('flex');
+      document.getElementById('header-student-name').textContent = `${firstName} ${lastName} (${studentClass})`;
+
+      startNewSession();
+    }
+
+    function startNewSession() {
+      const nextSessionNum = allSessions.length + 1;
+      currentSession = createNewSessionObject(nextSessionNum);
+      allSessions.push(currentSession);
+      reportDownloadedForCurrentSession = false;
+      exitIntentShownThisSession = false;
+
+      // Ricarica pulita degli iframe
+      [2, 3, 4].forEach(tabNum => {
+        const iframe = document.getElementById(`iframe-${tabNum}`);
+        if (iframe) {
+          iframe.src = teacherConfig.urls[tabNum];
+        }
+      });
+
+      resetExercisesUI();
+      updateMandatoryBanner();
+      switchToTab(2);
+    }
+
+    function playAgainSameStudent() {
+      if (!studentInfo.registered) {
+        switchToTab(1);
+        return;
+      }
+      startNewSession();
+    }
+
+    function resetExercisesUI() {
+      [2, 3, 4].forEach(tabNum => {
+        const ex = currentSession.exercises[tabNum];
+        document.getElementById(`attempts-display-${tabNum}`).textContent = ex.attempts;
+        document.getElementById(`solved-banner-${tabNum}`).classList.add('hidden');
+        document.getElementById(`postmessage-status-${tabNum}`).textContent = 'In ascolto completamento automatico...';
+        const retryBtn = document.getElementById(`btn-retry-${tabNum}`);
+        retryBtn.disabled = false;
+        retryBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        const teacherVerifyBtn = document.getElementById(`btn-teacher-verify-${tabNum}`);
+        teacherVerifyBtn.classList.add('hidden');
+        teacherVerifyBtn.classList.remove('inline-flex');
+        updateTimerDisplay(tabNum);
+      });
+      updateTabButtonsState();
+    }
+
+    // ==================== LOGICA DI NAVIGAZIONE E SBLOCCO SCHEDE ====================
+    function isTabUnlocked(tabNum) {
+      if (tabNum === 1) return true;
+      if (!studentInfo.registered || !currentSession) return false;
+
+      const ex2 = currentSession.exercises[2];
+      const ex3 = currentSession.exercises[3];
+      const ex4 = currentSession.exercises[4];
+
+      // Se uno degli esercizi è andato in timeout, si sblocca subito la Scheda 5 (Report)
+      const anyTimeout = [ex2, ex3, ex4].some(e => e.status === 'timeout');
+      if (tabNum === 5) {
+        const allPassed = ex2.status === 'passed' && ex3.status === 'passed' && ex4.status === 'passed';
+        return allPassed || anyTimeout;
+      }
+
+      if (anyTimeout) return false;
+
+      if (teacherConfig.navMode === 'free') {
+        // Scelta autonoma: le schede 2, 3 e 4 sono accessibili liberamente finché non completate/scadute
+        return [2, 3, 4].includes(tabNum);
+      } else {
+        // Percorso sequenziale obbligatorio: 2 -> 3 -> 4
+        if (tabNum === 2) return true;
+        if (tabNum === 3) return ex2.status === 'passed';
+        if (tabNum === 4) return ex2.status === 'passed' && ex3.status === 'passed';
+      }
+
+      return false;
+    }
+
+    function attemptTabSwitch(targetTab) {
+      if (targetTab === currentTab) return;
+
+      if (!isTabUnlocked(targetTab)) {
+        if (!studentInfo.registered) {
+          showCustomAlert('Registrazione richiesta', 'Inserisci prima Nome, Cognome e Classe nella Scheda 1 per avviare la sessione.');
+          return;
+        }
+        if (targetTab === 5) {
+          showCustomAlert('Report non ancora disponibile', 'Completa prima tutti gli esercizi sulle frazioni per sbloccare il Report PDF.');
+          return;
+        }
+        showCustomAlert(
+          'Scheda bloccata',
+          'Non puoi passare a questa scheda finché non hai risolto correttamente l’esercizio precedente!'
+        );
+        return;
+      }
+
+      switchToTab(targetTab);
+    }
+
+    function switchToTab(targetTab) {
+      stopActiveTimer();
+
+      currentTab = targetTab;
+
+      // Nascondi tutti i pannelli e mostra quello selezionato
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+        panel.classList.remove('tab-panel-animate');
+      });
+
+      const activePanel = document.getElementById(`panel-${targetTab}`);
+      activePanel.classList.remove('hidden');
+      void activePanel.offsetWidth; // Reflow per riavviare l'animazione
+      activePanel.classList.add('tab-panel-animate');
+
+      // Se è una scheda esercizio (2, 3, 4), avvia il conteggio tempo / timer
+      if ([2, 3, 4].includes(targetTab) && currentSession) {
+        const ex = currentSession.exercises[targetTab];
+        if (ex.status === 'pending') {
+          ex.status = 'in_progress';
+        }
+        if (ex.status === 'in_progress') {
+          startExerciseTimer(targetTab);
+        }
+      }
+
+      // Se è la Scheda 5, renderizza la tabella riepilogativa
+      if (targetTab === 5) {
+        renderReportSummaryTable();
+      }
+
+      updateTabButtonsState();
+    }
+
+    function updateTabButtonsState() {
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`tab-btn-${i}`);
+        const icon = document.getElementById(`tab-icon-${i}`);
+        const unlocked = isTabUnlocked(i);
+        const isActive = (i === currentTab);
+
+        btn.className = 'tab-nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ';
+
+        if (isActive) {
+          btn.className += 'bg-white text-indigo-700 shadow-md ring-2 ring-amber-300 cursor-pointer';
+        } else if (unlocked) {
+          btn.className += 'bg-white/20 hover:bg-white/30 text-white cursor-pointer';
+        } else {
+          btn.className += 'bg-white/5 text-indigo-200/60 opacity-60 cursor-not-allowed';
+        }
+
+        // Aggiorna icona stato scheda
+        if (i === 1) {
+          icon.className = studentInfo.registered
+            ? 'fa-solid fa-circle-check text-emerald-500 text-xs hidden sm:inline'
+            : 'fa-solid fa-pen-to-square text-xs hidden sm:inline';
+        } else if ([2, 3, 4].includes(i) && currentSession) {
+          const st = currentSession.exercises[i].status;
+          if (st === 'passed') {
+            icon.className = 'fa-solid fa-circle-check text-emerald-400 text-xs';
+          } else if (st === 'timeout') {
+            icon.className = 'fa-solid fa-circle-xmark text-rose-400 text-xs';
+          } else if (unlocked) {
+            icon.className = 'fa-solid fa-unlock text-amber-300 text-xs';
+          } else {
+            icon.className = 'fa-solid fa-lock text-xs';
+          }
+        } else if (i === 5) {
+          icon.className = unlocked
+            ? 'fa-solid fa-file-pdf text-amber-300 text-xs'
+            : 'fa-solid fa-lock text-xs';
+        }
+      }
+    }
+
+    function goToNextAfterSolve(solvedTab) {
+      if (!currentSession) return;
+
+      if (teacherConfig.navMode === 'sequential') {
+        if (solvedTab < 4) {
+          switchToTab(solvedTab + 1);
+        } else {
+          switchToTab(5);
+        }
+      } else {
+        // Modalità autonoma: cerca la prima scheda non ancora risolta, altrimenti vai alla Scheda 5
+        const nextUnsolved = [2, 3, 4].find(t => currentSession.exercises[t].status !== 'passed');
+        if (nextUnsolved) {
+          switchToTab(nextUnsolved);
+        } else {
+          switchToTab(5);
+        }
+      }
+    }
+
+    // ==================== GESTIONE TIMER SINGOLO ESERCIZIO ====================
+    function startExerciseTimer(tabNum) {
+      stopActiveTimer();
+      updateTimerDisplay(tabNum);
+
+      activeTimerInterval = setInterval(() => {
+        if (!currentSession) return;
+        const ex = currentSession.exercises[tabNum];
+        if (!ex || ex.status !== 'in_progress') {
+          stopActiveTimer();
+          return;
+        }
+
+        ex.elapsedSeconds += 1;
+        updateTimerDisplay(tabNum);
+
+        // Mostra il pulsante discreto di convalida docente solo dopo il tempo minimo di svolgimento
+        if (ex.elapsedSeconds >= MIN_INTERACTION_SECONDS && ex.status === 'in_progress') {
+          const teacherBtn = document.getElementById(`btn-teacher-verify-${tabNum}`);
+          if (teacherBtn && teacherBtn.classList.contains('hidden')) {
+            teacherBtn.classList.remove('hidden');
+            teacherBtn.classList.add('inline-flex');
+          }
+        }
+
+        // Controllo scadenza timer se impostato (> 0)
+        if (ex.timeLimit > 0 && ex.elapsedSeconds >= ex.timeLimit) {
+          handleExerciseTimeout(tabNum);
+        }
+      }, 1000);
+    }
+
+    function stopActiveTimer() {
+      if (activeTimerInterval) {
+        clearInterval(activeTimerInterval);
+        activeTimerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay(tabNum) {
+      if (!currentSession) return;
+      const ex = currentSession.exercises[tabNum];
+      const displayEl = document.getElementById(`timer-display-${tabNum}`);
+      const boxEl = document.getElementById(`timer-box-${tabNum}`);
+
+      if (ex.timeLimit > 0) {
+        const remaining = Math.max(0, ex.timeLimit - ex.elapsedSeconds);
+        displayEl.textContent = `Tempo rimasto: ${formatElapsedClock(remaining)} (${remaining}s)`;
+
+        if (remaining <= 10 && ex.status === 'in_progress') {
+          boxEl.className = 'px-3.5 py-2 rounded-xl bg-rose-100 border border-rose-300 text-xs font-extrabold text-rose-800 flex items-center gap-2 timer-urgent';
+        } else {
+          boxEl.className = 'px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800 flex items-center gap-2';
+        }
+      } else {
+        displayEl.textContent = `Tempo trascorso: ${formatElapsedClock(ex.elapsedSeconds)} (Nessun limite)`;
+        boxEl.className = 'px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800 flex items-center gap-2';
+      }
+    }
+
+    function handleExerciseTimeout(tabNum) {
+      stopActiveTimer();
+      if (!currentSession) return;
+
+      const ex = currentSession.exercises[tabNum];
+      ex.status = 'timeout';
+
+      // Segna eventuali esercizi non ancora svolti come non svolti per scadenza tempo precedente
+      [2, 3, 4].forEach(t => {
+        if (t !== tabNum && currentSession.exercises[t].status === 'pending') {
+          currentSession.exercises[t].status = 'blocked_by_prev_timeout';
+        }
+      });
+
+      showCustomAlert(
+        'Tempo Scaduto!',
+        `Il tempo massimo per l'${ex.title} è scaduto. L'esercizio è stato registrato come Non superato e verrai portato al Report PDF.`,
+        () => switchToTab(5)
+      );
+      switchToTab(5);
+    }
+
+    // ==================== INTERCETTAZIONE COMPLETAMENTO LEARNINGAPPS ====================
+    function setupLearningAppsMessageListener() {
+      window.addEventListener('message', (event) => {
+        const origin = event.origin || '';
+        const data = event.data;
+        let dataStr = '';
+        try {
+          dataStr = typeof data === 'string' ? data.toLowerCase() : JSON.stringify(data || {}).toLowerCase();
+        } catch (e) {
+          dataStr = '';
+        }
+
+        const isFromLearningApps = origin.includes('learningapps.org') || dataStr.includes('learningapps');
+        if (!isFromLearningApps) return;
+
+        // Identifica quale iframe ha inviato il messaggio
+        let sourceTab = null;
+        [2, 3, 4].forEach(tabNum => {
+          const iframe = document.getElementById(`iframe-${tabNum}`);
+          if (iframe && iframe.contentWindow === event.source) {
+            sourceTab = tabNum;
+          }
+        });
+
+        if (!sourceTab && [2, 3, 4].includes(currentTab)) {
+          sourceTab = currentTab;
+        }
+
+        if (!sourceTab || !currentSession) return;
+        const ex = currentSession.exercises[sourceTab];
+        if (!ex || ex.status === 'passed' || ex.status === 'timeout') return;
+
+        ex.hasInteracted = true;
+
+        // Parse di eventuali payload JSON o query string inviati da LearningApps
+        let parsedObj = null;
+        if (typeof data === 'object' && data !== null) {
+          parsedObj = data;
+        } else if (typeof data === 'string') {
+          try {
+            parsedObj = JSON.parse(data);
+          } catch (_) {
+            if (dataStr.includes('=')) {
+              parsedObj = {};
+              data.split(/[&?;]/).forEach(pair => {
+                const [k, v] = pair.split('=');
+                if (k) parsedObj[k.trim().toLowerCase()] = (v || '').trim().toLowerCase();
+              });
+            }
+          }
+        }
+
+        // Rilevamento verifica / tentativo errato
+        const isAttemptEvent =
+          dataStr.includes('check') ||
+          dataStr.includes('wrong') ||
+          dataStr.includes('error') ||
+          dataStr.includes('attempt') ||
+          (parsedObj && (parsedObj.wrong === true || parsedObj.solved === false));
+
+        if (isAttemptEvent) {
+          registerAttempt(sourceTab, true);
+        }
+
+        // Verifica rigorosa del superamento reale dell'esercizio
+        const isExplicitlySolved =
+          (parsedObj && (
+            parsedObj.solved === true ||
+            parsedObj.solved === 1 ||
+            parsedObj.solved === '1' ||
+            parsedObj.solved === 'true' ||
+            parsedObj.appSolved === true ||
+            parsedObj.complete === true ||
+            parsedObj.state === 'solved' ||
+            parsedObj.status === 'solved' ||
+            Number(parsedObj.score) >= 100 ||
+            Number(parsedObj.percent) >= 100
+          )) ||
+          /\b(appsolved|solved|complete|won|finished)\b/.test(dataStr);
+
+        if (isExplicitlySolved) {
+          document.getElementById(`postmessage-status-${sourceTab}`).textContent = 'Completamento verificato automaticamente da LearningApps!';
+          markExerciseAsSolved(sourceTab);
+        }
+      });
+    }
+
+    function registerAttempt(tabNum, silent = false) {
+      if (!currentSession) return;
+      const ex = currentSession.exercises[tabNum];
+      if (ex.status === 'passed' || ex.status === 'timeout') return;
+
+      ex.attempts += 1;
+      document.getElementById(`attempts-display-${tabNum}`).textContent = ex.attempts;
+
+      if (!silent) {
+        const badge = document.getElementById(`attempts-display-${tabNum}`);
+        badge.classList.add('text-amber-600', 'scale-125');
+        setTimeout(() => badge.classList.remove('text-amber-600', 'scale-125'), 400);
+      }
+    }
+
+    function retryExercise(tabNum) {
+      if (!currentSession) return;
+      const ex = currentSession.exercises[tabNum];
+      if (ex.status === 'passed' || ex.status === 'timeout') return;
+
+      registerAttempt(tabNum, false);
+      const iframe = document.getElementById(`iframe-${tabNum}`);
+      if (iframe) {
+        iframe.src = teacherConfig.urls[tabNum];
+      }
+      document.getElementById(`postmessage-status-${tabNum}`).textContent = `Tentativo #${ex.attempts} avviato. Risolvi l'esercizio...`;
+    }
+
+    function openTeacherVerifyModal(tabNum) {
+      if (!currentSession) return;
+      const ex = currentSession.exercises[tabNum];
+      if (ex.status === 'passed' || ex.status === 'timeout') return;
+
+      document.getElementById('verify-ex-target-tab').value = String(tabNum);
+      document.getElementById('teacher-verify-pwd-input').value = '';
+      document.getElementById('teacher-verify-error').classList.add('hidden');
+      openModal('modal-teacher-verify-ex');
+      setTimeout(() => document.getElementById('teacher-verify-pwd-input').focus(), 100);
+    }
+
+    function confirmTeacherExerciseValidation(event) {
+      event.preventDefault();
+      const pwd = document.getElementById('teacher-verify-pwd-input').value;
+      const targetTab = parseInt(document.getElementById('verify-ex-target-tab').value, 10);
+
+      if (pwd === TEACHER_PASSWORD && [2, 3, 4].includes(targetTab)) {
+        closeModal('modal-teacher-verify-ex');
+        document.getElementById(`postmessage-status-${targetTab}`).textContent = 'Esercizio convalidato dal Docente.';
+        markExerciseAsSolved(targetTab);
+      } else {
+        document.getElementById('teacher-verify-error').classList.remove('hidden');
+      }
+    }
+
+    function markExerciseAsSolved(tabNum) {
+      if (!currentSession) return;
+      const ex = currentSession.exercises[tabNum];
+      if (ex.status === 'passed' || ex.status === 'timeout') return;
+
+      stopActiveTimer();
+      ex.status = 'passed';
+
+      // Aggiorna UI della scheda esercizio
+      document.getElementById(`solved-banner-${tabNum}`).classList.remove('hidden');
+      const retryBtn = document.getElementById(`btn-retry-${tabNum}`);
+      retryBtn.disabled = true;
+      retryBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+      const teacherVerifyBtn = document.getElementById(`btn-teacher-verify-${tabNum}`);
+      teacherVerifyBtn.classList.add('hidden');
+      teacherVerifyBtn.classList.remove('inline-flex');
+
+      updateTabButtonsState();
+    }
+
+    // ==================== SCHEDA 5: RIEPILOGO E GENERAZIONE REPORT PDF ====================
+    function getStatusLabelIT(status) {
+      switch (status) {
+        case 'passed':
+          return { text: 'Superato', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+        case 'timeout':
+          return { text: 'Non superato (Tempo scaduto)', badgeClass: 'bg-rose-100 text-rose-800 border-rose-200' };
+        case 'blocked_by_prev_timeout':
+          return { text: 'Non svolto (Sessione interrotta)', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200' };
+        default:
+          return { text: 'Non completato', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' };
+      }
+    }
+
+    function renderReportSummaryTable() {
+      document.getElementById('rep-student-fullname').textContent = `${studentInfo.firstName} ${studentInfo.lastName}`;
+      document.getElementById('rep-student-class').textContent = studentInfo.studentClass;
+      document.getElementById('rep-datetime').textContent = new Date().toLocaleString('it-IT', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+      document.getElementById('rep-sessions-count').textContent = `${allSessions.length} sessione/i`;
+
+      const tbody = document.getElementById('report-table-body');
+      tbody.innerHTML = '';
+
+      allSessions.forEach(session => {
+        [2, 3, 4].forEach((tabNum, idx) => {
+          const ex = session.exercises[tabNum];
+          const stInfo = getStatusLabelIT(ex.status);
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80 transition';
+
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-bold text-slate-700">
+              ${idx === 0 ? `Sessione #${session.sessionNumber}<br><span class="text-[11px] font-normal text-slate-400">${session.startedAt}</span>` : ''}
+            </td>
+            <td class="py-3 px-4 font-semibold text-slate-800">${ex.title}</td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg border text-xs font-bold ${stInfo.badgeClass}">
+                ${stInfo.text}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center font-bold text-slate-700">${ex.attempts}</td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-slate-700">${ex.elapsedSeconds} sec (${formatElapsedClock(ex.elapsedSeconds)})</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+
+      updatePDFStatusBadge();
+    }
+
+    function updatePDFStatusBadge() {
+      const badge = document.getElementById('pdf-status-badge');
+      if (reportDownloadedForCurrentSession) {
+        badge.className = 'px-4 py-2 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold flex items-center gap-2';
+        badge.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Report PDF scaricato correttamente</span>';
+      } else {
+        badge.className = 'px-4 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold flex items-center gap-2';
+        badge.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i><span>Report PDF da scaricare obbligatoriamente</span>';
+      }
+      updateMandatoryBanner();
+    }
+
+    function generateAndDownloadPDF() {
+      if (!studentInfo.registered || allSessions.length === 0) {
+        showCustomAlert('Nessun dato disponibile', 'Completa prima una sessione per poter generare il Report PDF.');
+        return;
+      }
+
+      const nowStr = new Date().toLocaleString('it-IT', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      const fileName = `Report_Frazioni_${studentInfo.lastName}_${studentInfo.firstName}_${studentInfo.studentClass}.pdf`
+        .replace(/\s+/g, '_');
+
+      // Usa jsPDF se disponibile, altrimenti fallback PDF nativo standalone
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        // Intestazione
+        doc.setFillColor(67, 56, 202);
+        doc.rect(0, 0, 210, 32, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.text('REPORT DIDATTICO - MATEMATICA: LE FRAZIONI', 14, 15);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text('Attestazione risultati esercizi interattivi LearningApps', 14, 23);
+
+        // Box Dati Alunno
+        doc.setTextColor(30, 41, 59);
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(203, 213, 225);
+        doc.roundedRect(14, 38, 182, 28, 3, 3, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text(`Alunno: ${studentInfo.firstName} ${studentInfo.lastName}`, 19, 47);
+        doc.text(`Classe: ${studentInfo.studentClass}`, 125, 47);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text(`Data generazione report: ${nowStr}`, 19, 55);
+        doc.text(`Totale sessioni incluse: ${allSessions.length}`, 125, 55);
+        doc.text(`Modalita percorso: ${teacherConfig.navMode === 'sequential' ? 'Sequenziale obbligatorio' : 'Scelta autonoma'}`, 19, 62);
+
+        // Tabella riepilogo sessioni
+        const tableRows = [];
+        allSessions.forEach(session => {
+          [2, 3, 4].forEach(tabNum => {
+            const ex = session.exercises[tabNum];
+            const stText = getStatusLabelIT(ex.status).text;
+            tableRows.push([
+              `Sessione #${session.sessionNumber}\n(${session.startedAt})`,
+              ex.title,
+              stText,
+              String(ex.attempts),
+              `${ex.elapsedSeconds} sec (${formatElapsedClock(ex.elapsedSeconds)})`
+            ]);
+          });
+        });
+
+        if (typeof doc.autoTable === 'function') {
+          doc.autoTable({
+            startY: 73,
+            head: [['Sessione', 'Esercizio', 'Risultato Ottenuto', 'Tentativi', 'Tempo Esecuzione']],
+            body: tableRows,
+            theme: 'grid',
+            headStyles: { fillColor: [67, 56, 202], textColor: 255, fontStyle: 'bold', fontSize: 9.5 },
+            bodyStyles: { fontSize: 9, textColor: [30, 41, 59] },
+            alternateRowStyles: { fillColor: [248, 250, 252] },
+            margin: { left: 14, right: 14 }
+          });
+        }
+
+        // Piè di pagina
+        const pageCount = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+          doc.setPage(i);
+          doc.setFontSize(8.5);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`Documento generato automaticamente - Pagina ${i} di ${pageCount}`, 14, 288);
+        }
+
+        doc.save(fileName);
+      } else {
+        // Fallback offline: genera un file PDF binario valido senza dipendenze esterne
+        downloadOfflineFallbackPDF(fileName, nowStr);
+      }
+
+      reportDownloadedForCurrentSession = true;
+      updatePDFStatusBadge();
+    }
+
+    function downloadOfflineFallbackPDF(fileName, nowStr) {
+      const lines = [
+        'REPORT DIDATTICO - MATEMATICA: LE FRAZIONI',
+        `Alunno: ${studentInfo.firstName} ${studentInfo.lastName} | Classe: ${studentInfo.studentClass}`,
+        `Data: ${nowStr} | Sessioni totali: ${allSessions.length}`,
+        '-----------------------------------------------------------------------'
+      ];
+      allSessions.forEach(s => {
+        lines.push(`SESSIONE #${s.sessionNumber} (${s.startedAt})`);
+        [2, 3, 4].forEach(t => {
+          const ex = s.exercises[t];
+          lines.push(`  - ${ex.title}: ${getStatusLabelIT(ex.status).text} | Tentativi: ${ex.attempts} | Tempo: ${ex.elapsedSeconds}s`);
+        });
+      });
+
+      const escapePdfText = (str) => str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+      let y = 780;
+      const contentOps = ['BT', '/F1 11 Tf'];
+      lines.forEach(line => {
+        contentOps.push(`1 0 0 1 40 ${y} Tm (${escapePdfText(line)}) Tj`);
+        y -= 16;
+      });
+      contentOps.push('ET');
+      const streamData = contentOps.join('\n');
+
+      const pdfParts = [
+        '%PDF-1.4\n',
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n',
+        `4 0 obj << /Length ${streamData.length} >> stream\n${streamData}\nendstream endobj\n`,
+        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n'
+      ];
+
+      let offset = 0;
+      const offsets = [];
+      pdfParts.forEach((part, idx) => {
+        if (idx > 0) offsets.push(offset);
+        offset += part.length;
+      });
+
+      let xref = `xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n`;
+      offsets.forEach(off => {
+        xref += `${String(off).padStart(10, '0')} 00000 n \n`;
+      });
+      const trailer = `trailer << /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF`;
+
+      const blob = new Blob([pdfParts.join('') + xref + trailer], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== PROTEZIONE CHIUSURA BROWSER / USCITA ====================
+    function isReportRequiredBeforeExit() {
+      return studentInfo.registered && allSessions.length > 0 && !reportDownloadedForCurrentSession;
+    }
+
+    function updateMandatoryBanner() {
+      const banner = document.getElementById('mandatory-report-banner');
+      if (isReportRequiredBeforeExit()) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function goToReportFromBanner() {
+      if (isTabUnlocked(5)) {
+        switchToTab(5);
+      } else {
+        showCustomAlert(
+          'Completa prima gli esercizi',
+          'Per generare il Report PDF obbligatorio devi prima completare gli esercizi (oppure attendere la scadenza del timer).'
+        );
+      }
+    }
+
+    function setupBrowserExitProtection() {
+      // Intercetta chiusura scheda/finestra browser
+      window.addEventListener('beforeunload', (e) => {
+        if (isReportRequiredBeforeExit()) {
+          const msg = 'Attenzione! Prima di chiudere il browser è obbligatorio scaricare il Report PDF dei risultati.';
+          e.preventDefault();
+          e.returnValue = msg;
+          return msg;
+        }
+      });
+
+      // Intercetta movimento cursore verso la barra indirizzi/chiusura scheda (Exit-Intent)
+      document.addEventListener('mouseleave', (e) => {
+        if (e.clientY <= 0 && isReportRequiredBeforeExit() && !exitIntentShownThisSession) {
+          exitIntentShownThisSession = true;
+          if (isTabUnlocked(5)) {
+            switchToTab(5);
+          }
+          showCustomAlert(
+            'Report PDF Obbligatorio prima di uscire!',
+            'Non chiudere ancora il browser: devi prima scaricare sul computer il Report PDF nella Scheda 5.'
+          );
+        }
+      });
+    }
+
+    // ==================== AREA DOCENTE & CONFIGURAZIONE JSON ====================
+    function openTeacherLoginModal() {
+      document.getElementById('teacher-password-input').value = '';
+      document.getElementById('teacher-login-error').classList.add('hidden');
+      openModal('modal-teacher-login');
+      setTimeout(() => document.getElementById('teacher-password-input').focus(), 100);
+    }
+
+    function verifyTeacherPassword(event) {
+      event.preventDefault();
+      const inputPwd = document.getElementById('teacher-password-input').value;
+      if (inputPwd === TEACHER_PASSWORD) {
+        closeModal('modal-teacher-login');
+        openTeacherConfigPanel();
+      } else {
+        document.getElementById('teacher-login-error').classList.remove('hidden');
+      }
+    }
+
+    function openTeacherConfigPanel() {
+      const radio = document.querySelector(`input[name="nav-mode"][value="${teacherConfig.navMode}"]`);
+      if (radio) radio.checked = true;
+
+      document.getElementById('cfg-timer-2').value = teacherConfig.timers[2];
+      document.getElementById('cfg-timer-3').value = teacherConfig.timers[3];
+      document.getElementById('cfg-timer-4').value = teacherConfig.timers[4];
+
+      document.getElementById('cfg-url-2').value = teacherConfig.urls[2];
+      document.getElementById('cfg-url-3').value = teacherConfig.urls[3];
+      document.getElementById('cfg-url-4').value = teacherConfig.urls[4];
+
+      openModal('modal-teacher-panel');
+    }
+
+    function saveTeacherSettings() {
+      const selectedMode = document.querySelector('input[name="nav-mode"]:checked')?.value || 'sequential';
+      const t2 = Math.max(0, parseInt(document.getElementById('cfg-timer-2').value, 10) || 0);
+      const t3 = Math.max(0, parseInt(document.getElementById('cfg-timer-3').value, 10) || 0);
+      const t4 = Math.max(0, parseInt(document.getElementById('cfg-timer-4').value, 10) || 0);
+
+      const u2 = document.getElementById('cfg-url-2').value.trim() || DEFAULT_CONFIG.urls[2];
+      const u3 = document.getElementById('cfg-url-3').value.trim() || DEFAULT_CONFIG.urls[3];
+      const u4 = document.getElementById('cfg-url-4').value.trim() || DEFAULT_CONFIG.urls[4];
+
+      teacherConfig = {
+        navMode: selectedMode,
+        timers: { 2: t2, 3: t3, 4: t4 },
+        urls: { 2: u2, 3: u3, 4: u4 }
+      };
+
+      saveTeacherConfigToStorage();
+
+      // Aggiorna eventuali timer nella sessione in corso
+      if (currentSession) {
+        [2, 3, 4].forEach(tabNum => {
+          const ex = currentSession.exercises[tabNum];
+          if (ex.status === 'pending' || ex.status === 'in_progress') {
+            ex.timeLimit = teacherConfig.timers[tabNum];
+            updateTimerDisplay(tabNum);
+          }
+        });
+      }
+
+      applyConfigToUI();
+      updateTabButtonsState();
+      closeModal('modal-teacher-panel');
+    }
+
+    function resetTeacherDefaults() {
+      document.querySelector('input[name="nav-mode"][value="sequential"]').checked = true;
+      document.getElementById('cfg-timer-2').value = DEFAULT_CONFIG.timers[2];
+      document.getElementById('cfg-timer-3').value = DEFAULT_CONFIG.timers[3];
+      document.getElementById('cfg-timer-4').value = DEFAULT_CONFIG.timers[4];
+      document.getElementById('cfg-url-2').value = DEFAULT_CONFIG.urls[2];
+      document.getElementById('cfg-url-3').value = DEFAULT_CONFIG.urls[3];
+      document.getElementById('cfg-url-4').value = DEFAULT_CONFIG.urls[4];
+    }
+
+    function exportTeacherConfigJSON() {
+      const selectedMode = document.querySelector('input[name="nav-mode"]:checked')?.value || teacherConfig.navMode;
+      const t2 = Math.max(0, parseInt(document.getElementById('cfg-timer-2').value, 10) || 0);
+      const t3 = Math.max(0, parseInt(document.getElementById('cfg-timer-3').value, 10) || 0);
+      const t4 = Math.max(0, parseInt(document.getElementById('cfg-timer-4').value, 10) || 0);
+      const u2 = document.getElementById('cfg-url-2').value.trim() || DEFAULT_CONFIG.urls[2];
+      const u3 = document.getElementById('cfg-url-3').value.trim() || DEFAULT_CONFIG.urls[3];
+      const u4 = document.getElementById('cfg-url-4').value.trim() || DEFAULT_CONFIG.urls[4];
+
+      const exportPayload = {
+        app: 'Matematica: Le Frazioni',
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        config: {
+          navMode: selectedMode,
+          timers: { 2: t2, 3: t3, 4: t4 },
+          urls: { 2: u2, 3: u3, 4: u4 }
+        }
+      };
+
+      const jsonStr = JSON.stringify(exportPayload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `configurazione_frazioni_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImportJSON() {
+      const fileInput = document.getElementById('import-json-file-input');
+      fileInput.value = '';
+      fileInput.click();
+    }
+
+    function handleImportJSONFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const cfg = parsed.config || parsed;
+
+          if (!cfg || !cfg.timers || !cfg.urls) {
+            throw new Error('Struttura JSON non valida');
+          }
+
+          const newNavMode = (cfg.navMode === 'free' || cfg.navMode === 'sequential')
+            ? cfg.navMode
+            : DEFAULT_CONFIG.navMode;
+
+          const newTimers = {
+            2: Math.max(0, parseInt(cfg.timers[2] ?? cfg.timers['2'] ?? 0, 10) || 0),
+            3: Math.max(0, parseInt(cfg.timers[3] ?? cfg.timers['3'] ?? 0, 10) || 0),
+            4: Math.max(0, parseInt(cfg.timers[4] ?? cfg.timers['4'] ?? 0, 10) || 0)
+          };
+
+          const newUrls = {
+            2: String(cfg.urls[2] ?? cfg.urls['2'] ?? DEFAULT_CONFIG.urls[2]).trim(),
+            3: String(cfg.urls[3] ?? cfg.urls['3'] ?? DEFAULT_CONFIG.urls[3]).trim(),
+            4: String(cfg.urls[4] ?? cfg.urls['4'] ?? DEFAULT_CONFIG.urls[4]).trim()
+          };
+
+          teacherConfig = {
+            navMode: newNavMode,
+            timers: newTimers,
+            urls: newUrls
+          };
+
+          saveTeacherConfigToStorage();
+          openTeacherConfigPanel();
+
+          if (currentSession) {
+            [2, 3, 4].forEach(tabNum => {
+              const ex = currentSession.exercises[tabNum];
+              if (ex.status === 'pending' || ex.status === 'in_progress') {
+                ex.timeLimit = teacherConfig.timers[tabNum];
+                updateTimerDisplay(tabNum);
+              }
+            });
+          }
+
+          applyConfigToUI();
+          updateTabButtonsState();
+          showCustomAlert('Importazione completata', 'La configurazione JSON è stata caricata e applicata con successo.');
+        } catch (err) {
+          console.error('Errore importazione JSON:', err);
+          showCustomAlert('Errore file JSON', 'Il file selezionato non è un file di configurazione JSON valido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== UTILITY MODALI ====================
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function showCustomAlert(title, message, onCloseCallback = null) {
+      document.getElementById('custom-alert-title').textContent = title;
+      document.getElementById('custom-alert-message').textContent = message;
+      const actionBtn = document.getElementById('custom-alert-action-btn');
+      actionBtn.onclick = () => {
+        closeModal('modal-custom-alert');
+        if (typeof onCloseCallback === 'function') {
+          onCloseCallback();
+        }
+      };
+      openModal('modal-custom-alert');
+    }
+  </script>
+</body>
+</html>
